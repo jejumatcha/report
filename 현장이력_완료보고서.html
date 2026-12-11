@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>찰떡누수 공사 완료 보고서</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;color:#1a1a1a;background:#e0e0e0;margin:0;padding:0;}
+
+/* ── 페이지 고정 ── */
+.page{
+  width:210mm;
+  height:297mm;
+  overflow:hidden;
+  background:#fff;
+  margin:10mm auto;
+  padding:12mm 14mm;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+@page{size:A4 portrait;margin:0;}
+@page{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+* {-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+@media print{
+  html{height:auto !important;}
+  body{
+    width:210mm !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+  }
+  .no-print{display:none !important;}
+  .edit-panel{display:none !important;}
+  .page{
+    width:210mm !important;
+    height:297mm !important;
+    min-height:297mm !important;
+    max-height:297mm !important;
+    margin:0 !important;
+    padding:12mm 14mm !important;
+    box-shadow:none !important;
+    overflow:hidden !important;
+    display:flex !important;
+    flex-direction:column !important;
+    page-break-after:always !important;
+    page-break-inside:avoid !important;
+    break-after:page !important;
+    break-inside:avoid !important;
+  }
+  .page:last-of-type{
+    page-break-after:avoid !important;
+    break-after:avoid !important;
+  }
+  /* 페이지 사이 여백 완전 제거 */
+  .page + .page{
+    margin-top:0 !important;
+  }
+}
+
+/* ── 공통 ── */
+.section-label{font-size:8.5pt;font-weight:700;color:#444;border-bottom:.5px solid #bbb;padding-bottom:3px;margin-bottom:6px;letter-spacing:.03em;flex-shrink:0;}
+.divider{border:none;border-top:.5px solid #ddd;margin:8px 0;flex-shrink:0;}
+.tag{display:inline-block;font-size:7.5pt;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:middle;background:#e6f4ea;color:#2a7a3b;}
+.page-num{position:absolute;bottom:6mm;right:14mm;font-size:8pt;color:#aaa;}
+
+/* ── 헤더 (문서제목 크게) ── */
+.header-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1.5pt solid #1a1a1a;
+  padding-bottom:8px;
+  margin-bottom:10px;
+  flex-shrink:0;
+}
+.header-left{display:flex;align-items:center;gap:10px;}
+
+
+.brand-wrap{display:flex;flex-direction:column;gap:2px;}
+.doc-title{font-size:15pt;font-weight:700;color:#1a1a1a;line-height:1.2;}
+.brand{font-size:11pt;font-weight:500;color:#333;}
+.brand-sub{font-size:8pt;color:#888;}
+.doc-no{font-size:8pt;color:#aaa;margin-top:1px;}
+.header-meta{font-size:9.5pt;color:#555;text-align:right;line-height:1.85;}
+.header-meta strong{color:#1a1a1a;font-weight:700;}
+
+/* ── 요약표 ── */
+.summary-table{width:100%;border-collapse:collapse;margin-bottom:10px;flex-shrink:0;}
+.summary-table td{padding:6px 10px;border:.5px solid #ddd;vertical-align:top;font-size:9.5pt;line-height:1.65;}
+.summary-table td:first-child{background:#f5f5f5;color:#444;font-weight:700;width:74px;white-space:nowrap;}
+
+/* ── 사진 그리드 ── */
+.photo-section{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.photo-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:7px;
+  flex:1;
+  min-height:0;
+}
+.photo-slot{
+  background:#f5f5f5;
+  border:.5px dashed #bbb;
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+}
+.photo-slot img{
+  flex:1;
+  width:100%;
+  object-fit:cover;
+  display:block;
+  min-height:0;
+}
+.photo-caption{
+  padding:4px 8px;
+  background:#fff;
+  border-top:.5px solid #e0e0e0;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:24px;
+}
+.photo-caption .pnum{font-size:7.5pt;color:#999;font-weight:700;margin-right:4px;}
+.photo-caption .pname{font-size:8.5pt;font-weight:700;color:#1a1a1a;}
+.photo-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;gap:4px;color:#bbb;padding:8px;min-height:0;
+}
+.photo-placeholder .pico{font-size:16pt;}
+.photo-placeholder .pname2{font-size:8pt;font-weight:700;color:#999;text-align:center;}
+
+/* ── QR 슬롯 ── */
+.qr-slot{
+  background:#f5f5f5;
+  border:.5px solid #ccc;
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+}
+.qr-inner{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;gap:4px;padding:6px;min-height:0;
+}
+.qr-desc{font-size:7pt;color:#555;text-align:center;line-height:1.5;}
+.qr-caption{
+  padding:4px 8px;
+  background:#fff;
+  border-top:.5px solid #e0e0e0;
+  flex-shrink:0;
+  height:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.qr-caption .pnum{font-size:7.5pt;color:#999;font-weight:700;margin-right:4px;}
+.qr-caption .pname{font-size:8.5pt;font-weight:700;color:#1a1a1a;}
+#qr-canvas{image-rendering:pixelated;flex-shrink:0;}
+
+/* ── 2페이지 ── */
+.check-table{width:100%;border-collapse:collapse;margin-bottom:8px;flex-shrink:0;}
+.check-table td{padding:7px 9px;border:.5px solid #ddd;font-size:9.5pt;line-height:1.4;vertical-align:middle;}
+.check-table td:first-child{background:#f5f5f5;color:#444;font-weight:700;width:52px;text-align:center;white-space:nowrap;}
+.check-table td:last-child{width:26px;text-align:center;color:#2a7a3b;font-size:13pt;font-weight:700;}
+.sign-confirm{font-size:9pt;color:#555;margin-bottom:10px;line-height:1.6;flex-shrink:0;}
+.admin-intro{font-size:8.5pt;color:#666;margin-bottom:5px;flex-shrink:0;}
+.admin-table{width:100%;border-collapse:collapse;margin-bottom:9px;flex-shrink:0;}
+.admin-table td{padding:5px 8px;border:.5px solid #ddd;vertical-align:top;font-size:9pt;line-height:1.6;}
+.admin-table td:first-child{background:#f5f5f5;color:#444;font-weight:700;width:155px;white-space:nowrap;}
+.admin-table td ul{margin:0;padding-left:13px;}
+.admin-table td ul li{margin-bottom:1px;}
+.notice-block{margin-bottom:9px;flex-shrink:0;}
+.notice-item{font-size:9pt;color:#444;line-height:1.65;margin-bottom:6px;padding-left:13px;position:relative;}
+.notice-item::before{content:"·";position:absolute;left:0;color:#888;font-weight:700;}
+.notice-item b{display:block;margin-bottom:1px;color:#1a1a1a;}
+.notice-item p{margin-bottom:1px;}
+.service-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:9px;flex-shrink:0;}
+.service-item{background:#f5f5f5;border:.5px solid #ddd;border-radius:5px;padding:10px 7px;font-size:9pt;color:#555;line-height:1.7;text-align:center;}
+.service-item strong{display:block;font-size:9.5pt;font-weight:700;color:#1a1a1a;margin-bottom:2px;}
+.brand-quote{border-top:2pt solid #1a1a1a;padding-top:12px;margin-top:auto;flex-shrink:0;}
+.brand-quote p{font-size:13.5pt;font-weight:700;color:#1a1a1a;line-height:1.7;margin-bottom:5px;}
+.brand-quote span{display:block;font-size:10pt;color:#444;line-height:1.7;}
+
+/* ── 입력 패널 ── */
+.edit-panel{width:210mm;margin:0 auto 8mm;background:#fff;border-radius:8px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.edit-panel h3{font-size:12pt;font-weight:700;margin-bottom:14px;}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.ep-field{display:flex;flex-direction:column;gap:3px;}
+.ep-field label{font-size:8.5pt;color:#666;font-weight:500;}
+.ep-field input,.ep-field textarea{border:.5px solid #ccc;border-radius:5px;padding:6px 8px;font-size:9pt;font-family:'Noto Sans KR',sans-serif;color:#1a1a1a;background:#fafafa;}
+.ep-field input[type=file]{padding:4px 6px;}
+.ep-sec{font-size:9pt;font-weight:700;color:#777;margin:12px 0 7px;}
+.ep-checks{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.ep-checks label{display:flex;align-items:flex-start;gap:7px;font-size:8.5pt;color:#333;cursor:pointer;line-height:1.5;}
+.ep-checks input[type=checkbox]{margin-top:2px;flex-shrink:0;}
+.ep-sep{border:none;border-top:.5px solid #eee;margin:12px 0;}
+.ep-etc-input{display:none;margin-top:4px;width:100%;border:.5px solid #ccc;border-radius:5px;padding:5px 8px;font-size:9pt;font-family:'Noto Sans KR',sans-serif;}
+.btn-print{display:block;width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:6px;font-size:10.5pt;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;margin-top:14px;}
+.btn-print:hover{background:#333;}
+.ptbtn{font-size:9pt;padding:4px 10px;border:.5px solid #ccc;border-radius:16px;background:#f5f5f5;color:#444;cursor:pointer;margin:0 4px 5px 0;}
+.ptbtn.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+
+/* ── 통합 현장이력 입력 ── */
+.app-toolbar{width:210mm;margin:10mm auto 6px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.app-toolbar button,.action-row button,.history-actions button{border:0;border-radius:6px;padding:9px 13px;font-family:inherit;font-size:9pt;font-weight:700;cursor:pointer;}
+.btn-primary{background:#153d5a;color:#fff;}
+.btn-secondary{background:#fff;color:#153d5a;border:1px solid #153d5a!important;}
+.btn-muted{background:#eceff1;color:#333;}
+.btn-danger{background:#fff0f0;color:#b42318;border:1px solid #f2b8b5!important;}
+.save-state{font-size:8.5pt;color:#667085;margin-left:auto;}
+.form-note{font-size:8pt;color:#777;line-height:1.55;margin-top:3px;}
+.private-box{background:#fff9e8;border:1px solid #ead8a3;border-radius:7px;padding:10px 12px;margin:8px 0 12px;}
+.shared-box{background:#f6fafc;border:1px solid #c9dce8;border-radius:7px;padding:10px 12px;margin:8px 0 12px;}
+.ep-field textarea,.ep-field select{border:.5px solid #ccc;border-radius:5px;padding:7px 8px;font-size:9pt;font-family:'Noto Sans KR',sans-serif;color:#1a1a1a;background:#fafafa;width:100%;}
+.ep-field textarea{min-height:66px;resize:vertical;line-height:1.55;}
+.ep-field select{height:34px;}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 10px;margin-top:5px;}
+.choice-grid label{font-size:8.5pt;display:flex;align-items:center;gap:6px;line-height:1.4;}
+.action-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px;}
+.action-row button{min-height:42px;}
+.history-panel{width:210mm;margin:0 auto 8mm;background:#fff;border-radius:8px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.history-head{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.history-head h3{font-size:12pt;margin-right:auto;}
+.history-head input{border:1px solid #ccc;border-radius:6px;padding:8px;width:250px;font-family:inherit;}
+.history-list{display:grid;gap:7px;max-height:360px;overflow:auto;}
+.history-item{border:1px solid #ddd;border-radius:7px;padding:10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;}
+.history-title{font-size:9.5pt;font-weight:700;}
+.history-sub{font-size:8pt;color:#777;margin-top:3px;}
+.history-actions{display:flex;gap:5px;}
+.post-output{width:100%;min-height:260px;border:1px solid #bbb;border-radius:6px;padding:10px;font-family:inherit;font-size:9pt;line-height:1.65;resize:vertical;}
+.modal{display:none;position:fixed;z-index:50;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:18px;}
+.modal.on{display:flex;}
+.modal-card{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.modal-head h3{font-size:12pt;margin-right:auto;}
+.empty-history{font-size:9pt;color:#888;text-align:center;padding:24px;border:1px dashed #ccc;border-radius:7px;}
+
+@media(max-width:900px){
+  .app-toolbar,.edit-panel,.history-panel{width:calc(100% - 20px);margin-left:10px;margin-right:10px;}
+  .ep-grid{grid-template-columns:1fr;}
+  .choice-grid{grid-template-columns:repeat(2,1fr);}
+  .action-row{grid-template-columns:1fr 1fr;}
+  .history-head{flex-wrap:wrap;}
+  .history-head input{width:100%;order:3;}
+  .save-state{width:100%;margin:0;}
+}
+
+@media print {
+  @page {
+    margin: 0;
+    size: A4 portrait;
+  }
+  html, body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .app-toolbar,.history-panel,.modal{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="app-toolbar no-print">
+  <button class="btn-primary" type="button" onclick="newJob()">＋ 새 현장</button>
+  <button class="btn-primary" type="button" onclick="saveJob()">💾 현장이력 저장</button>
+  <button class="btn-secondary" type="button" onclick="scrollToHistory()">🔎 저장 이력</button>
+  <button class="btn-secondary" type="button" onclick="openPostOutput()">📝 포스팅 자료</button>
+  <button class="btn-secondary" type="button" onclick="onPrint()">🖨 완료보고서</button>
+  <span class="save-state" id="save-state">새 현장 작성 중</span>
+</div>
+
+<div class="edit-panel no-print">
+  <h3>📋 찰떡누수 통합 현장이력</h3>
+
+  <div class="private-box">
+    <div class="ep-sec" style="margin-top:0;">내부 관리 정보 <span style="font-weight:400;">— 고객용 보고서에는 표시되지 않습니다.</span></div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>공사일</label><input type="date" id="f-date" oninput="update()"></div>
+      <div class="ep-field"><label>문서번호</label><input type="text" id="f-docno" readonly style="background:#f0f0f0;color:#777;"></div>
+    </div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>주소</label><input type="text" id="f-address" placeholder="제주시 ○○동 ○○아파트 101호" oninput="update()"></div>
+      <div class="ep-field"><label>고객 전화번호</label><input type="tel" id="f-phone" placeholder="010-0000-0000"></div>
+    </div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>건물 유형</label><select id="f-building"><option value="">선택</option><option>아파트</option><option>단독주택</option><option>빌라</option><option>다가구주택</option><option>상가</option><option>기타</option></select></div>
+      <div class="ep-field"><label>공사금액</label><input type="number" id="f-amount" inputmode="numeric" placeholder="원 단위 숫자만 입력"></div>
+    </div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>담당자 · 연락처</label><input type="text" id="f-manager" placeholder="담당자명 · 연락처" oninput="update()"></div>
+      <div class="ep-field"><label>보험 확인</label><select id="f-insurance"><option value="">미확인</option><option>가입 확인</option><option>미가입 확인</option><option>해당 없음</option></select></div>
+    </div>
+    <div class="ep-field"><label>고객 문의·현장 증상</label><textarea id="f-symptom" placeholder="예: 세대 내부 흔적은 없으며 아래층 상가 천장에서 물이 떨어짐"></textarea></div>
+    <div class="ep-grid" style="margin-top:8px;">
+      <div class="ep-field"><label>포스팅 지역명</label><input type="text" id="f-post-area" placeholder="예: 연동, 하귀리"></div>
+      <div class="ep-field"><label>특이사항</label><input type="text" id="f-note" placeholder="보험 접수, 작업 제약, 재방문 사항 등"></div>
+    </div>
+  </div>
+
+  <div class="shared-box">
+    <div class="ep-sec" style="margin-top:0;">검사·탐지·수리 정보 <span style="font-weight:400;">— 이력과 고객용 보고서에 함께 사용됩니다.</span></div>
+    <div class="ep-grid">
+      <div class="ep-field">
+        <label>배관 계통</label>
+        <div style="display:flex;flex-wrap:wrap;padding:5px 0;" id="pipe-type-btns">
+          <button type="button" class="ptbtn" onclick="togglePT(this,'온수 배관')">온수</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'냉수 배관')">냉수</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'난방 배관')">난방</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'공용 배관')">공용</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'배수 배관')">배수</button>
+        </div>
+        <input type="text" id="f-pipe-type-etc" placeholder="기타 배관 계통" oninput="update()">
+      </div>
+      <div class="ep-field">
+        <label>배관 재질</label>
+        <div style="display:flex;flex-wrap:wrap;padding:5px 0;" id="pipe-mat-btns">
+          <button type="button" class="ptbtn" onclick="togglePM(this,'PB')">PB</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'메타폴')">메타폴</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'XL')">XL</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'PPC')">PPC</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'강관')">강관</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'동관')">동관</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'PE')">PE</button>
+          <button type="button" class="ptbtn" onclick="togglePM(this,'주름관')">주름관</button>
+        </div>
+        <input type="text" id="f-pipe-mat-etc" placeholder="기타 배관 재질" oninput="update()">
+      </div>
+    </div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>배관 규격</label><input type="text" id="f-diameter" placeholder="예: 15mm, 20A" oninput="update()"></div>
+      <div class="ep-field"><label>공사 위치</label><input type="text" id="f-location" placeholder="예: 주방 싱크대 하부 중 세탁실 맞은편 벽면 인근 바닥" oninput="update()"></div>
+    </div>
+
+    <div class="ep-grid">
+      <div class="ep-field"><label>계량기 간이검사</label><select id="f-meter-first" onchange="update()"><option value="">미확인</option><option>계량기 별침 회전 확인</option><option>계량기 별침 움직임 없음</option><option>확인 불가</option><option>해당없음</option></select></div>
+      <div class="ep-field"><label>1차 공압검사</label><select id="f-pressure-first" onchange="update()"><option value="">미실시</option><option>압력 저하 확인</option><option>압력 변화 없음</option></select></div>
+    </div>
+
+    <div class="ep-field">
+      <label>탐지 방법 <span class="form-note">제품명·모델명은 적지 않고 실제 사용한 방법만 선택합니다.</span></label>
+      <div class="choice-grid" id="detect-group">
+        <label><input type="checkbox" value="청음탐지" onchange="update()">청음탐지</label>
+        <label><input type="checkbox" value="가스탐지" onchange="update()">가스탐지</label>
+        <label><input type="checkbox" value="관로탐지" onchange="update()">관로탐지</label>
+        <label><input type="checkbox" value="열화상탐지" onchange="update()">열화상탐지</label>
+        <label><input type="checkbox" value="내시경검사" onchange="update()">내시경검사</label>
+        <label><input type="checkbox" value="육안확인" onchange="update()">육안확인</label>
+      </div>
+    </div>
+
+    <div class="ep-field" style="margin-top:9px;"><label>배관 노출 후 확인 내용</label><textarea id="f-observed" placeholder="직접 확인한 사실만 작성합니다. 예: PB 온수배관 T자 분기 연결부 한쪽 이탈 및 해당 부위 누수 확인" oninput="update()"></textarea></div>
+    <div class="ep-field" style="margin-top:8px;"><label>수리 내용·사용 자재</label><textarea id="f-repair" placeholder="예: 기존 T자 부속 제거 후 배관 일부를 절단하고 PB 연결 부속으로 재연결" oninput="update()"></textarea></div>
+
+    <div class="ep-grid" style="margin-top:8px;">
+      <div class="ep-field"><label>2차 공압검사</label><select id="f-pressure-second" onchange="update()"><option value="">미실시</option><option>압력 변화 없음</option><option>압력 저하 발생</option></select></div>
+      <div class="ep-field"><label>수리 후 계량기</label><select id="f-meter-final" onchange="update()"><option value="">미확인</option><option>계량기 별침 움직임 없음</option><option>계량기 별침 회전 확인</option><option>해당없음</option></select></div>
+    </div>
+    <div class="ep-grid">
+      <div class="ep-field"><label>마감 방식</label><select id="f-finish" onchange="update()"><option value="">마감 없음</option><option>기본 미장</option><option>타일 복구</option><option>되메움</option><option>배관 노출 상태</option><option>기타 마감</option></select></div>
+      <div class="ep-field"><label>고객 현장 확인</label><select id="f-customer-confirm" onchange="update()"><option value="">미확인</option><option>검사·수리 결과 확인</option><option>계량기 최종 확인</option><option>검사·수리·계량기 확인</option></select></div>
+    </div>
+  </div>
+
+  <div class="ep-sec">보고서용 사진</div>
+  <div class="ep-grid">
+    <div class="ep-field"><label>사진 1</label><input type="text" id="f-cap1" value="배관 노출 및 누수점 확인" oninput="renderPhotoSlot(1)"><input type="file" id="f-photo1" accept="image/*" onchange="loadPhoto(this,1)"></div>
+    <div class="ep-field"><label>사진 2</label><input type="text" id="f-cap2" value="배관 수리 완료" oninput="renderPhotoSlot(2)"><input type="file" id="f-photo2" accept="image/*" onchange="loadPhoto(this,2)"></div>
+  </div>
+  <div class="ep-grid">
+    <div class="ep-field"><label>사진 3</label><input type="text" id="f-cap3" value="시공 부위 마감" oninput="renderPhotoSlot(3)"><input type="file" id="f-photo3" accept="image/*" onchange="loadPhoto(this,3)"></div>
+    <div class="ep-field"><label>추가 사진·영상 링크</label><input type="url" id="f-drivelink" placeholder="공유 링크 입력 시 QR코드 생성" oninput="generateQR()"></div>
+  </div>
+
+  <hr class="ep-sep">
+  <div class="ep-grid">
+    <div>
+      <div class="ep-sec" style="margin-top:0;">고객 주의사항</div>
+      <div class="ep-checks">
+        <label><input type="checkbox" id="n1" onchange="update()"><b>미장 건조</b> — 24~48시간 보양</label>
+        <label><input type="checkbox" id="n2" onchange="update()"><b>젖은 부위 건조</b> — 천장·벽면·바닥 건조 대기</label>
+        <label><input type="checkbox" id="n3" onchange="update()"><b>아래층 피해 복구</b> — 완전 건조 후 복구 권장</label>
+        <label><input type="checkbox" id="n4" onchange="update()"><b>재누수 징후 확인</b> — 이상 시 문의</label>
+      </div>
+    </div>
+    <div>
+      <div class="ep-sec" style="margin-top:0;">발급 서류</div>
+      <div class="ep-checks">
+        <label><input type="checkbox" id="adm1" onchange="update()">수도요금 감면 신청 서류</label>
+        <label><input type="checkbox" id="adm2" onchange="update()">보험용 기술 소견서</label>
+        <label><input type="checkbox" id="adm3" onchange="update()">공사 완료보고서</label>
+      </div>
+    </div>
+  </div>
+
+  <hr class="ep-sep">
+  <div class="ep-field"><label>현장 핵심 포인트 <span class="form-note">포스팅에서 강조할 사실 한 가지</span></label><textarea id="f-post-point" placeholder="예: 가스·청음탐지 결과를 교차 확인해 굴착 범위를 줄임"></textarea></div>
+
+  <div class="action-row">
+    <button type="button" class="btn-primary" onclick="saveJob()">💾 현장이력 저장</button>
+    <button type="button" class="btn-secondary" onclick="openPostOutput()">📝 포스팅 자료 보기</button>
+    <button type="button" class="btn-secondary" onclick="onPrint()">🖨 고객용 보고서</button>
+    <button type="button" class="btn-muted" onclick="exportBackup()">⬇ 백업 내보내기</button>
+  </div>
+</div>
+
+<div class="history-panel no-print" id="history-panel">
+  <div class="history-head">
+    <h3>저장된 현장이력</h3>
+    <button type="button" class="btn-muted" onclick="document.getElementById('import-file').click()">백업 불러오기</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importBackup(this)">
+    <input type="search" id="history-search" placeholder="주소·전화번호·문서번호 검색" oninput="renderHistory()">
+  </div>
+  <div class="history-list" id="history-list"><div class="empty-history">저장된 현장이력이 없습니다.</div></div>
+</div>
+
+<div class="modal no-print" id="post-modal">
+  <div class="modal-card">
+    <div class="modal-head"><h3>포스팅 작성용 현장 정리</h3><button class="btn-muted" type="button" onclick="closePostOutput()">닫기</button></div>
+    <textarea class="post-output" id="post-output" readonly></textarea>
+    <div class="action-row" style="grid-template-columns:1fr 1fr;">
+      <button class="btn-primary" type="button" onclick="copyPostOutput()">내용 복사</button>
+      <button class="btn-secondary" type="button" onclick="closePostOutput()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1페이지 -->
+<div class="page" id="page1">
+  <div class="header-bar">
+    <div class="header-left">
+      
+      <div class="brand-wrap">
+        <div class="doc-title">누수 공사 완료 보고서</div>
+        <div class="brand">찰떡누수</div>
+        <div class="brand-sub">제주 누수탐지 · 공사 전문</div>
+        <div class="doc-no" id="r-docno">No. 20260525-001</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <strong id="r-address">시공 주소</strong><br>
+      <span id="r-date"></span><br>
+      담당자: <span id="r-manager">담당자 · 연락처</span>
+    </div>
+  </div>
+
+  <div class="section-label">1. 공사 핵심 요약</div>
+  <table class="summary-table">
+    <tr><td>접수 내용</td><td><span id="r-symptom">—</span></td></tr>
+    <tr><td>확인 내용</td><td><span id="r-pipe-line"></span><span id="r-observed">—</span></td></tr>
+    <tr><td>수리 내용</td><td><span id="r-repair">—</span><span class="tag">A/S 1년</span></td></tr>
+    <tr><td>최종 결과</td><td><span id="r-final-result">현장별 점검 결과를 입력해 주세요.</span></td></tr>
+  </table>
+
+  <div class="photo-section">
+    <div class="section-label">2. 시공 현장 증명 사진</div>
+    <div class="photo-grid">
+      <div class="photo-slot" id="p1">
+        <div class="photo-placeholder"><span class="pico">📷</span><span class="pname2">배관 노출 및 누수점 확인</span></div>
+        <div class="photo-caption"><span class="pnum">사진 1</span><span class="pname" id="r-cap1">배관 노출 및 누수점 확인</span></div>
+      </div>
+      <div class="photo-slot" id="p2">
+        <div class="photo-placeholder"><span class="pico">📷</span><span class="pname2">배관 수리 완료</span></div>
+        <div class="photo-caption"><span class="pnum">사진 2</span><span class="pname" id="r-cap2">배관 수리 완료</span></div>
+      </div>
+      <div class="photo-slot" id="p3">
+        <div class="photo-placeholder"><span class="pico">📷</span><span class="pname2">시공 부위 마감</span></div>
+        <div class="photo-caption"><span class="pnum">사진 3</span><span class="pname" id="r-cap3">시공 부위 마감</span></div>
+      </div>
+      <div class="qr-slot">
+        <div class="qr-inner">
+          <canvas id="qr-canvas" width="88" height="88"></canvas>
+          <div class="qr-desc">추가 사진 · 영상 · 계량기 확인 영상 보기<br>※ 보고서에 포함되지 않은 현장 원본 자료 확인 가능</div>
+        </div>
+        <div class="qr-caption"><span class="pnum">사진 4</span><span class="pname">디지털 이력관리 (QR코드)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">1 / 2</div>
+</div>
+
+<!-- 2페이지 -->
+<div class="page" id="page2">
+  <div class="header-bar">
+    <div class="header-left">
+      
+      <div class="brand-wrap">
+        <div class="doc-title">누수 공사 완료 보고서</div>
+        <div class="brand">찰떡누수</div>
+        <div class="brand-sub">제주 누수탐지 · 공사 전문</div>
+        <div class="doc-no" id="r-docno2"></div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <strong id="r-address2"></strong><br>
+      <span id="r-date2"></span>
+    </div>
+  </div>
+
+  <div class="section-label">3. 현장 최종 점검 확인서</div>
+  <table class="check-table"><tbody id="r-check-body"><tr><td>안내</td><td>입력된 점검 결과가 없습니다.</td><td>—</td></tr></tbody></table>
+  <div class="sign-confirm" id="r-sign-confirm">본 보고서에 기재된 검사 및 수리 내용을 확인하였습니다.</div>
+
+  <div id="admin-section" style="display:none;">
+    <hr class="divider">
+    <div class="section-label">4. 제공 행정 서류</div>
+    <div class="admin-intro">현장 방문 시 고객 요청에 따라 준비 및 발급된 서류 목록입니다.</div>
+    <table class="admin-table" id="r-admin-table"></table>
+  </div>
+
+  <div id="notice-section" style="display:none;">
+    <hr class="divider">
+    <div class="section-label">5. 고객 주의사항 및 안내</div>
+    <div class="notice-block" id="r-notice"></div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-label">6. 찰떡누수 서비스</div>
+  <div class="service-grid">
+    <div class="service-item"><strong>정확한 진단</strong>디지털 장비로<br>원인 구간 타깃 공사</div>
+    <div class="service-item"><strong>체계적인 시공</strong>A/S 보증 1년<br>확실한 사후 관리</div>
+    <div class="service-item"><strong>디지털 기록 관리</strong>찰떡누수만의<br>디지털 리포팅 시스템</div>
+  </div>
+
+  <div class="brand-quote">
+    <p>누수는 보이지 않아도, 시공 과정은 숨기지 않습니다.</p>
+    <span>검사부터 수리 후 확인까지, 현장에서 직접 확인한 내용을 기준으로 기록합니다.</span>
+  </div>
+  <div class="page-num">2 / 2</div>
+</div>
+
+<script>
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+
+var selPipeType='',selPipeMat='',currentJobId=null;
+var photoData={1:'',2:'',3:''};
+var DB_NAME='jjaltteok_field_history_v2',DB_VERSION=1,STORE_NAME='jobs';
+
+function v(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c];});}
+function nl(s){return esc(s).replace(/\n/g,'<br>');}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function formatDateKR(s){if(!s)return'';var p=s.split('-');return p.length===3?p[0]+'년 '+p[1]+'월 '+p[2]+'일':s;}
+function checkedValues(selector){return Array.from(document.querySelectorAll(selector)).filter(function(x){return x.checked;}).map(function(x){return x.value;});}
+function setChecked(selector,values){var set=new Set(values||[]);document.querySelectorAll(selector).forEach(function(x){x.checked=set.has(x.value);});}
+
+function getDocNo(){
+  var d=todayISO().replace(/-/g,''),key='jjaltteok_doc_seq_'+d;
+  var next=parseInt(localStorage.getItem(key)||'0',10)+1;
+  localStorage.setItem(key,String(next));
+  return d+'-'+String(next).padStart(3,'0');
+}
+function togglePT(btn,val){document.querySelectorAll('#pipe-type-btns .ptbtn').forEach(function(b){b.classList.remove('on');});selPipeType=selPipeType===val?'':val;if(selPipeType)btn.classList.add('on');update();}
+function togglePM(btn,val){document.querySelectorAll('#pipe-mat-btns .ptbtn').forEach(function(b){b.classList.remove('on');});selPipeMat=selPipeMat===val?'':val;if(selPipeMat)btn.classList.add('on');update();}
+function markButtons(){
+  document.querySelectorAll('#pipe-type-btns .ptbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('onclick').indexOf("'"+selPipeType+"'")>-1);});
+  document.querySelectorAll('#pipe-mat-btns .ptbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('onclick').indexOf("'"+selPipeMat+"'")>-1);});
+}
+
+function update(){
+  var addr=v('f-address').value.trim(),docno=v('f-docno').value.trim();
+  document.title=addr?('찰떡누수_'+addr.replace(/[\\/:*?"<>|]/g,' ')+'_'+docno):'찰떡누수 공사 완료 보고서';
+  var date=formatDateKR(v('f-date').value),address=addr||'시공 주소',manager=v('f-manager').value.trim()||'담당자 · 연락처';
+  ['','2'].forEach(function(s){v('r-date'+s).textContent=date;v('r-address'+s).textContent=address;v('r-docno'+s).textContent='No. '+docno;});
+  v('r-manager').textContent=manager;
+  v('r-symptom').innerHTML=v('f-symptom').value.trim()?nl(v('f-symptom').value.trim()):'—';
+
+  var pt=selPipeType||v('f-pipe-type-etc').value.trim();
+  var pm=selPipeMat||v('f-pipe-mat-etc').value.trim();
+  var dia=v('f-diameter').value.trim(),location=v('f-location').value.trim();
+  var pipe=[pt,pm,dia].filter(Boolean).join(' · ');
+  var line=[pipe,location].filter(Boolean);
+  v('r-pipe-line').innerHTML=line.length?line.map(esc).join(' · ')+'<br>':'';
+  v('r-observed').innerHTML=v('f-observed').value.trim()?nl(v('f-observed').value.trim()):'—';
+  v('r-repair').innerHTML=v('f-repair').value.trim()?nl(v('f-repair').value.trim()):'—';
+
+  var finalParts=[];
+  if(v('f-pressure-second').value)finalParts.push('2차 공압검사: '+v('f-pressure-second').value);
+  var mfVal=v('f-meter-final').value;
+  if(mfVal&&mfVal!=='해당없음')finalParts.push('계량기: '+mfVal);
+  if(v('f-finish').value)finalParts.push(v('f-finish').value+(v('f-finish').value==='배관 노출 상태'?'':' 완료'));
+  v('r-final-result').textContent=finalParts.length?finalParts.join(' · '):'현장별 점검 결과를 입력해 주세요.';
+
+  renderChecks();renderAdmin();renderNotice();
+  [1,2,3].forEach(renderPhotoSlot);generateQR();
+}
+
+function renderChecks(){
+  var rows=[];
+  function add(label,text,mark){if(text)rows.push('<tr><td>'+esc(label)+'</td><td>'+esc(text)+'</td><td>'+esc(mark||'v')+'</td></tr>');}
+  var m1=v('f-meter-first').value;
+  if(m1&&m1!=='해당없음')add('간이검사',m1,'v');
+  add('1차 공압',v('f-pressure-first').value,v('f-pressure-first').value?'v':'');
+  var methods=checkedValues('#detect-group input[type=checkbox]');
+  if(methods.length)add('탐지',methods.join(' · ')+' 실시','v');
+  var p2=v('f-pressure-second').value;
+  add('2차 공압',p2,p2==='압력 변화 없음'?'v':(p2==='압력 저하 발생'?'!':'—'));
+  var mf=v('f-meter-final').value;
+  if(mf&&mf!=='해당없음')add('계량기',mf,mf==='계량기 별침 움직임 없음'?'v':(mf==='계량기 별침 회전 확인'?'!':'—'));
+  add('고객 확인',v('f-customer-confirm').value,v('f-customer-confirm').value?'v':'');
+  v('r-check-body').innerHTML=rows.length?rows.join(''):'<tr><td>안내</td><td>입력된 점검 결과가 없습니다.</td><td>—</td></tr>';
+  v('r-sign-confirm').textContent=v('f-customer-confirm').value?'본 보고서에 기재된 검사·수리 결과를 현장에서 함께 확인하였습니다.':'본 보고서에 기재된 검사 및 수리 내용을 확인하였습니다.';
+}
+function renderAdmin(){
+  var map={adm1:{label:'수도요금 감면 신청 서류',items:['신청용 서류 작성 및 고객 전달']},adm2:{label:'보험용 기술 소견서',items:['보험 제출용 현장 검사·수리 내용 작성 및 전달']},adm3:{label:'공사 완료보고서',items:['검사·수리·최종 점검 결과를 기록한 완료보고서 발급']}};
+  var html='',has=false;
+  Object.keys(map).forEach(function(id){if(v(id).checked){has=true;var m=map[id];html+='<tr><td>'+m.label+'</td><td><ul>'+m.items.map(function(x){return'<li>'+x+'</li>';}).join('')+'</ul></td></tr>';}});
+  v('r-admin-table').innerHTML=html;v('admin-section').style.display=has?'':'none';
+}
+function renderNotice(){
+  var map={n1:{title:'미장 건조(양생) 주의',lines:['시멘트 마감 부위는 완전히 굳을 때까지 24~48시간 동안 밟거나 무거운 물건을 올리지 않는 것이 좋습니다.']},n2:{title:'기존 젖은 부위 건조 안내',lines:['누수 조치 후에도 천장·벽면·바닥에 남은 물기가 완전히 건조되기까지 시간이 소요될 수 있습니다.']},n3:{title:'아래층 피해 복구 안내',lines:['이미 젖은 부위가 충분히 마른 것을 확인한 뒤 마감재 복구를 진행하는 것이 좋습니다.']},n4:{title:'재누수 징후 확인 시 문의',lines:['계량기 별침 회전, 보일러 물보충 오류, 바닥·벽면 습기 등이 다시 나타나면 문의해 주시기 바랍니다.']}};
+  var html='',has=false;
+  Object.keys(map).forEach(function(id){if(v(id).checked){has=true;var m=map[id];html+='<div class="notice-item"><b>'+m.title+'</b>'+m.lines.map(function(x){return'<p>'+x+'</p>';}).join('')+'</div>';}});
+  v('r-notice').innerHTML=html;v('notice-section').style.display=has?'':'none';
+}
+
+function resizeImage(file){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=function(e){
+      var img=new Image();
+      img.onerror=reject;
+      img.onload=function(){
+        var max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));
+        var canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',0.8));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function loadPhoto(input,n){if(!input.files||!input.files[0])return;try{photoData[n]=await resizeImage(input.files[0]);renderPhotoSlot(n);}catch(e){alert('사진을 불러오지 못했습니다.');}}
+function renderPhotoSlot(n){
+  var cap=(v('f-cap'+n)&&v('f-cap'+n).value.trim())||('사진 '+n),slot=v('p'+n),data=photoData[n];
+  slot.innerHTML=(data?'<img src="'+data+'" alt="'+esc(cap)+'">':'<div class="photo-placeholder"><span class="pico">📷</span><span class="pname2">'+esc(cap)+'</span></div>')+'<div class="photo-caption"><span class="pnum">사진 '+n+'</span><span class="pname" id="r-cap'+n+'">'+esc(cap)+'</span></div>';
+}
+function generateQR(){
+  var url=v('f-drivelink').value.trim(),canvas=v('qr-canvas'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);if(!url)return;
+  try{var host=document.createElement('div');new QRCode(host,{text:url,width:canvas.width,height:canvas.height,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){var source=host.querySelector('canvas')||host.querySelector('img');if(source){if(source.tagName==='IMG'){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,canvas.width,canvas.height);};im.src=source.src;}else ctx.drawImage(source,0,0,canvas.width,canvas.height);}},80);}catch(e){console.error('QR',e);}
+}
+
+function openDB(){return new Promise(function(resolve,reject){var req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=function(){var db=req.result;if(!db.objectStoreNames.contains(STORE_NAME)){var s=db.createObjectStore(STORE_NAME,{keyPath:'id'});s.createIndex('date','date',{unique:false});}};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+async function dbPut(data){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(data);tx.oncomplete=function(){resolve();};tx.onerror=function(){reject(tx.error);};});}
+async function dbAll(){var db=await openDB();return new Promise(function(resolve,reject){var req=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).getAll();req.onsuccess=function(){resolve(req.result||[]);};req.onerror=function(){reject(req.error);};});}
+async function dbGet(id){var db=await openDB();return new Promise(function(resolve,reject){var req=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).get(id);req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+async function dbRemove(id){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).delete(id);tx.oncomplete=function(){resolve();};tx.onerror=function(){reject(tx.error);};});}
+
+var fieldIds=['f-date','f-docno','f-phone','f-address','f-building','f-amount','f-manager','f-symptom','f-insurance','f-note','f-post-area','f-pipe-type-etc','f-pipe-mat-etc','f-diameter','f-location','f-meter-first','f-pressure-first','f-observed','f-repair','f-pressure-second','f-meter-final','f-finish','f-customer-confirm','f-cap1','f-cap2','f-cap3','f-drivelink','f-post-point'];
+function collectData(){
+  var data={};fieldIds.forEach(function(id){if(v(id))data[id]=v(id).value;});
+  data.id=currentJobId||((crypto.randomUUID&&crypto.randomUUID())||('job_'+Date.now()));
+  data.pipeType=selPipeType;data.pipeMat=selPipeMat;data.detect=checkedValues('#detect-group input[type=checkbox]');
+  data.notices=['n1','n2','n3','n4'].filter(function(id){return v(id).checked;});
+  data.documents=['adm1','adm2','adm3'].filter(function(id){return v(id).checked;});
+  data.photos={1:photoData[1]||'',2:photoData[2]||'',3:photoData[3]||''};
+  data.savedAt=new Date().toISOString();return data;
+}
+async function saveJob(silent){
+  if(!v('f-date').value)v('f-date').value=todayISO();
+  if(!v('f-docno').value)v('f-docno').value=getDocNo();
+  var data=collectData();currentJobId=data.id;
+  try{await dbPut(data);v('save-state').textContent='저장됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});localStorage.setItem('jjaltteok_manager',v('f-manager').value);await renderHistory();if(!silent)alert('현장이력을 저장했습니다.');return true;}catch(e){console.error(e);alert('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');return false;}
+}
+function setValues(data){
+  fieldIds.forEach(function(id){if(v(id))v(id).value=data[id]||'';});currentJobId=data.id||null;selPipeType=data.pipeType||'';selPipeMat=data.pipeMat||'';markButtons();
+  setChecked('#detect-group input[type=checkbox]',data.detect||[]);
+  ['n1','n2','n3','n4','adm1','adm2','adm3'].forEach(function(id){v(id).checked=(data.notices||[]).includes(id)||(data.documents||[]).includes(id);});
+  photoData={1:(data.photos&&data.photos[1])||'',2:(data.photos&&data.photos[2])||'',3:(data.photos&&data.photos[3])||''};
+  [1,2,3].forEach(function(n){v('f-photo'+n).value='';});update();v('save-state').textContent='불러온 이력 · '+(data['f-docno']||'');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function loadJob(id){var data=await dbGet(id);if(data)setValues(data);}
+async function deleteJob(id){if(!confirm('선택한 현장이력을 삭제할까요? 삭제 후에는 백업 파일이 없으면 복구할 수 없습니다.'))return;await dbRemove(id);if(currentJobId===id)newJob(true);await renderHistory();}
+function hasContent(){return Boolean(v('f-address').value||v('f-symptom').value||v('f-observed').value||v('f-repair').value);}
+function newJob(force){
+  if(!force&&hasContent()&&!confirm('새 현장을 작성할까요? 저장하지 않은 입력 내용은 사라집니다.'))return;
+  var manager=v('f-manager').value||localStorage.getItem('jjaltteok_manager')||'';
+  document.querySelectorAll('.edit-panel input,.edit-panel textarea,.edit-panel select').forEach(function(el){if(el.type==='checkbox')el.checked=false;else if(el.type==='file')el.value='';else el.value='';});
+  currentJobId=null;selPipeType='';selPipeMat='';markButtons();photoData={1:'',2:'',3:''};
+  v('f-date').value=todayISO();v('f-docno').value=getDocNo();v('f-manager').value=manager;v('f-cap1').value='배관 노출 및 누수점 확인';v('f-cap2').value='배관 수리 완료';v('f-cap3').value='시공 부위 마감';
+  v('save-state').textContent='새 현장 작성 중';update();window.scrollTo({top:0,behavior:'smooth'});
+}
+async function renderHistory(){
+  var list=v('history-list'),q=(v('history-search').value||'').trim().toLowerCase(),jobs=await dbAll();
+  jobs.sort(function(a,b){return String(b['f-date']||'').localeCompare(String(a['f-date']||''))||String(b.savedAt||'').localeCompare(String(a.savedAt||''));});
+  if(q)jobs=jobs.filter(function(j){return [j['f-address'],j['f-phone'],j['f-docno']].join(' ').toLowerCase().includes(q);});
+  if(!jobs.length){list.innerHTML='<div class="empty-history">'+(q?'검색 결과가 없습니다.':'저장된 현장이력이 없습니다.')+'</div>';return;}
+  list.innerHTML=jobs.map(function(j){var title=j['f-address']||'주소 없음';var sub=[formatDateKR(j['f-date']),j['f-phone'],j['f-docno']].filter(Boolean).join(' · ');return'<div class="history-item"><div><div class="history-title">'+esc(title)+'</div><div class="history-sub">'+esc(sub)+'</div></div><div class="history-actions"><button class="btn-secondary" onclick="loadJob(\''+esc(j.id)+'\')">불러오기</button><button class="btn-danger" onclick="deleteJob(\''+esc(j.id)+'\')">삭제</button></div></div>';}).join('');
+}
+function scrollToHistory(){v('history-panel').scrollIntoView({behavior:'smooth',block:'start'});v('history-search').focus();}
+
+function buildPostOutput(){
+  var methods=checkedValues('#detect-group input[type=checkbox]'),docs=[];if(v('adm1').checked)docs.push('수도요금 감면 신청 서류');if(v('adm2').checked)docs.push('보험용 기술 소견서');if(v('adm3').checked)docs.push('공사 완료보고서');
+  var pt=selPipeType||v('f-pipe-type-etc').value.trim(),pm=selPipeMat||v('f-pipe-mat-etc').value.trim(),pipe=[pt,pm,v('f-diameter').value.trim()].filter(Boolean).join(' · ');
+  return [
+    '[현장 기본 정보]',
+    '- 작업일: '+formatDateKR(v('f-date').value),
+    '- 작업 지역: '+(v('f-post-area')?v('f-post-area').value.trim():'')+' (상세주소는 게시하지 않음)',
+    '- 건물 유형: '+v('f-building').value,
+    '- 고객 문의·현장 증상: '+v('f-symptom').value.trim(),
+    '',
+    '[검사·탐지]',
+    '- 계량기 간이검사: '+(v('f-meter-first').value||'미확인'),
+    '- 1차 공압검사: '+(v('f-pressure-first').value||'미실시'),
+    '- 탐지 방법: '+(methods.join(' · ')||'미입력'),
+    '- 공사 위치: '+v('f-location').value.trim(),
+    '',
+    '[굴착 후 확인]',
+    '- 누수 배관: '+pipe,
+    '- 배관 노출 후 확인 내용: '+v('f-observed').value.trim(),
+    '',
+    '[수리·최종 확인]',
+    '- 수리 내용·사용 자재: '+v('f-repair').value.trim(),
+    '- 2차 공압검사: '+(v('f-pressure-second').value||'미실시'),
+    '- 수리 후 계량기: '+(v('f-meter-final').value||'미확인'),
+    '- 마감: '+(v('f-finish').value||'마감 없음'),
+    '- 발급 서류: '+(docs.join(' · ')||'없음'),
+    '',
+    '[포스팅 참고]',
+    '- 현장 핵심 포인트: '+v('f-post-point').value.trim()
+  ].join('\n');
+}
+function openPostOutput(){v('post-output').value=buildPostOutput();v('post-modal').classList.add('on');}
+function closePostOutput(){v('post-modal').classList.remove('on');}
+async function copyPostOutput(){var t=v('post-output').value;try{await navigator.clipboard.writeText(t);alert('포스팅용 현장 내용을 복사했습니다.');}catch(e){v('post-output').select();document.execCommand('copy');alert('포스팅용 현장 내용을 복사했습니다.');}}
+
+async function exportBackup(){
+  var jobs=await dbAll();var blob=new Blob([JSON.stringify({app:'찰떡누수 통합 현장이력',version:2,exportedAt:new Date().toISOString(),jobs:jobs},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='찰떡누수_현장이력_백업_'+todayISO().replace(/-/g,'')+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+}
+async function importBackup(input){
+  if(!input.files||!input.files[0])return;try{var obj=JSON.parse(await input.files[0].text()),jobs=Array.isArray(obj)?obj:obj.jobs;if(!Array.isArray(jobs))throw new Error('형식 오류');for(var i=0;i<jobs.length;i++)await dbPut(jobs[i]);await renderHistory();alert(jobs.length+'건의 이력을 불러왔습니다.');}catch(e){alert('백업 파일을 불러오지 못했습니다.');}finally{input.value='';}
+}
+async function onPrint(){update();if(hasContent())await saveJob(true);window.print();}
+
+window.addEventListener('DOMContentLoaded',async function(){
+  v('f-date').value=todayISO();v('f-docno').value=getDocNo();v('f-manager').value=localStorage.getItem('jjaltteok_manager')||'';update();
+  try{await renderHistory();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){console.error(e);v('save-state').textContent='이력 저장 기능을 사용할 수 없는 환경입니다.';}
+});
+window.addEventListener('beforeprint',function(){update();v('page2').style.pageBreakAfter='avoid';});
+</script>
+</body>
+</html>
