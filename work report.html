@@ -302,8 +302,8 @@ body{font-family:'Noto Sans KR',sans-serif;color:#1a1a1a;background:#e0e0e0;marg
       <div class="ep-field"><label>공사금액</label><input type="number" id="f-amount" inputmode="numeric" placeholder="원 단위 숫자만 입력"></div>
     </div>
     <div class="ep-grid">
-      <div class="ep-field"><label>담당자 · 연락처</label><input type="text" id="f-manager" placeholder="담당자명 · 연락처" oninput="update()"></div>
-      <div class="ep-field"><label>보험 확인</label><select id="f-insurance"><option value="">미확인</option><option>가입 확인</option><option>미가입 확인</option><option>해당 없음</option></select></div>
+      <div class="ep-field"><label>담당자 · 연락처</label><input type="text" id="f-manager" placeholder="윤승환 · 010-5183-8757" oninput="update()"></div>
+      <div class="ep-field"><label>보험 확인</label><select id="f-insurance"><option value="">가입 확인</option><option>미가입 확인</option><option>해당 없음</option></select></div>
     </div>
     <div class="ep-field"><label>고객 문의·현장 증상</label><textarea id="f-symptom" placeholder="예: 세대 내부 흔적은 없으며 아래층 상가 천장에서 물이 떨어짐"></textarea></div>
     <div class="ep-grid" style="margin-top:8px;">
@@ -318,10 +318,10 @@ body{font-family:'Noto Sans KR',sans-serif;color:#1a1a1a;background:#e0e0e0;marg
       <div class="ep-field">
         <label>배관 계통</label>
         <div style="display:flex;flex-wrap:wrap;padding:5px 0;" id="pipe-type-btns">
-          <button type="button" class="ptbtn" onclick="togglePT(this,'온수 배관')">온수</button>
-          <button type="button" class="ptbtn" onclick="togglePT(this,'냉수 배관')">냉수</button>
-          <button type="button" class="ptbtn" onclick="togglePT(this,'난방 배관')">난방</button>
-          <button type="button" class="ptbtn" onclick="togglePT(this,'공용 배관')">공용</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'온수 배관')">온수배관</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'냉수 배관')">냉수배관</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'난방 배관')">난방배관</button>
+          <button type="button" class="ptbtn" onclick="togglePT(this,'공용 배관')">공용배</button>
           <button type="button" class="ptbtn" onclick="togglePT(this,'배수 배관')">배수</button>
         </div>
         <input type="text" id="f-pipe-type-etc" placeholder="기타 배관 계통" oninput="update()">
